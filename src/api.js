@@ -67,7 +67,7 @@ export const api = {
 export async function askElevation() {
   const ok = await dialog({
     title: 'Administrator rights required',
-    body: '<p>This operation changes system-wide configuration. PELORUS Bridge is currently running with standard privileges.</p><p>Restart the app as administrator? Windows will show a UAC consent prompt — nothing is elevated silently.</p>',
+    body: '<p>This operation changes system-wide configuration. Bridge Computer Management is currently running with standard privileges.</p><p>Restart the app as administrator? Windows will show a UAC consent prompt — nothing is elevated silently.</p>',
     confirm: 'Restart as administrator',
   });
   if (!ok) return;

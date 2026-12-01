@@ -4,8 +4,8 @@
 //! * Only the action kinds listed in `plan()` exist. Anything else is rejected.
 //! * Each argument is validated, then passed to PowerShell via environment variables.
 //! * Actions flagged `admin` refuse to run unless the process is elevated
-//!   (the UI then offers "Restart as administrator" -> UAC prompt). PELORUS
-//!   Bridge never elevates silently.
+//!   (the UI then offers "Restart as administrator" -> UAC prompt). The app
+//!   never elevates silently.
 //! * Every attempt (success or failure) is appended to the audit log.
 //! * Registry writes always export a .reg backup first; the change is aborted
 //!   if the backup fails.
@@ -267,11 +267,11 @@ fn plan(kind: &str, a: &HashMap<String, String>, ctx: &Ctx) -> Result<Plan, Stri
             p(true, "$os = Get-CimInstance Win32_OperatingSystem; Set-CimInstance -InputObject $os -Property @{ Description = $env:PB_TEXT }; $msg = 'Description updated'", vec![("TEXT", d)])
         }
         "config.restorepoint" => {
-            let d = a.get("text").cloned().unwrap_or_else(|| "PELORUS Bridge checkpoint".into());
+            let d = a.get("text").cloned().unwrap_or_else(|| "Bridge Computer Management checkpoint".into());
             plain_text(&d, 200)?;
             Ok(Plan { admin: true, timeout: 600, env: vec![("TEXT", d)], script: "Checkpoint-Computer -Description $env:PB_TEXT -RestorePointType MODIFY_SETTINGS; $msg = 'Restore point created'" })
         }
-        "system.restart" => p(true, "$o = & shutdown.exe /r /t 120 /c \"Restart scheduled by PELORUS Bridge\" 2>&1; N $o; $msg = 'Restart scheduled in 2 minutes'", vec![]),
+        "system.restart" => p(true, "$o = & shutdown.exe /r /t 120 /c \"Restart scheduled by Bridge Computer Management\" 2>&1; N $o; $msg = 'Restart scheduled in 2 minutes'", vec![]),
         "system.abort" => p(false, "$o = & shutdown.exe /a 2>&1; N $o; $msg = 'Scheduled restart cancelled'", vec![]),
         // ── Storage
         "storage.clean_temp" => p(false, CLEAN_TEMP, vec![]),

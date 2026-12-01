@@ -119,7 +119,7 @@ export async function render(root) {
     ['compmgmt', 'Computer Management'], ['devmgmt', 'Device Manager'], ['diskmgmt', 'Disk Management'], ['services', 'Services'], ['eventvwr', 'Event Viewer'], ['taskschd', 'Task Scheduler'],
     ['lusrmgr', 'Local Users & Groups'], ['wf', 'Firewall (advanced)'], ['gpedit', 'Group Policy'], ['regedit', 'Registry Editor'], ['perfmon', 'Performance Monitor'], ['msinfo32', 'System Information'],
   ];
-  root.querySelector('#ovTools').innerHTML = panel('Classic Windows consoles', `<div class="tool-grid">${tools.map(([id, l]) => `<button class="tool" data-tool="${id}">${icon('external')}<span>${l}</span><small>${id}${id.match(/regedit|perfmon|msinfo32/) ? '.exe' : '.msc'}</small></button>`).join('')}</div>`, { sub: 'Open the native snap-in for anything PELORUS Bridge intentionally does not change (e.g. partitioning, formatting)' });
+  root.querySelector('#ovTools').innerHTML = panel('Classic Windows consoles', `<div class="tool-grid">${tools.map(([id, l]) => `<button class="tool" data-tool="${id}">${icon('external')}<span>${l}</span><small>${id}${id.match(/regedit|perfmon|msinfo32/) ? '.exe' : '.msc'}</small></button>`).join('')}</div>`, { sub: 'Open the native snap-in for anything Bridge Computer Management intentionally does not change (e.g. partitioning, formatting)' });
 
   return off;
 }

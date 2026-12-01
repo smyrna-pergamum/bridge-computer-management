@@ -11,7 +11,7 @@ const boot = Date.now() / 1000 - (12 * 86400 + 6 * 3600 + 42 * 60);
 let cpuT = 0;
 const procs = [
   ['msedge.exe', 1240], ['Code.exe', 864], ['System', 186], ['Teams.exe', 612], ['explorer.exe', 142], ['MsMpEng.exe', 228], ['svchost.exe', 96],
-  ['dwm.exe', 118], ['pelorus-bridge.exe', 84], ['OneDrive.exe', 72], ['SearchHost.exe', 164], ['WmiPrvSE.exe', 38], ['RuntimeBroker.exe', 42], ['spoolsv.exe', 18],
+  ['dwm.exe', 118], ['Bridge-Computer-Management.exe', 84], ['OneDrive.exe', 72], ['SearchHost.exe', 164], ['WmiPrvSE.exe', 38], ['RuntimeBroker.exe', 42], ['spoolsv.exe', 18],
   ['lsass.exe', 26], ['powershell.exe', 74], ['Slack.exe', 388], ['WINWORD.EXE', 302], ['audiodg.exe', 22], ['ctfmon.exe', 16],
 ].map(([name, mb], i) => ({ name, mb, pid: [8420, 12044, 4, 9568, 1780, 3920, 1124, 1376, 15220, 9012, 7744, 5100, 6672, 2980, 900, 13880, 11204, 14420, 6012, 7200][i] }));
 
@@ -64,16 +64,16 @@ const msgs = [
   [1014, 3, 'Name resolution for the name wpad timed out after none of the configured DNS servers responded.'], [153, 3, 'The IO operation at logical block address 0x1a2b3c for Disk 1 was retried.'], [6005, 4, 'The Event log service was started.'],
   [129, 3, 'Reset to device, \\Device\\RaidPort0, was issued.'], [37, 3, 'The speed of processor 3 in group 0 is being limited by system firmware.'],
 ];
-const events = Array.from({ length: 260 }, (_, i) => { const m = pick(msgs); return { time: iso(i * 0.6 + rnd()), id: m[0], level: m[1], levelName: ['', 'Critical', 'Error', 'Warning', 'Information'][m[1]], provider: pick(providers), task: 'None', record: 184220 - i, machine: 'PELORUS-WS01', user: 'S-1-5-18', keywords: 'Classic', message: m[2] }; });
+const events = Array.from({ length: 260 }, (_, i) => { const m = pick(msgs); return { time: iso(i * 0.6 + rnd()), id: m[0], level: m[1], levelName: ['', 'Critical', 'Error', 'Warning', 'Information'][m[1]], provider: pick(providers), task: 'None', record: 184220 - i, machine: 'BRIDGE-WS01', user: 'S-1-5-18', keywords: 'Classic', message: m[2] }; });
 
 const tasks = [
   ['\\Microsoft\\Windows\\Defrag\\', 'ScheduledDefrag', 'Ready', 'Weekly', '%windir%\\system32\\defrag.exe -c -h -o -$'], ['\\Microsoft\\Windows\\WindowsUpdate\\', 'Scheduled Start', 'Ready', 'Daily', 'C:\\Windows\\system32\\sc.exe start wuauserv'],
   ['\\', 'MicrosoftEdgeUpdateTaskMachineCore', 'Ready', 'Logon', 'C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe /c'], ['\\', 'OneDrive Reporting Task', 'Ready', 'Daily', 'OneDriveStandaloneUpdater.exe /reporting'],
   ['\\Microsoft\\Windows\\Windows Defender\\', 'Windows Defender Scheduled Scan', 'Ready', 'Daily', 'MpCmdRun.exe Scan -ScheduleJob'], ['\\Microsoft\\Windows\\Diagnosis\\', 'Scheduled', 'Ready', 'Weekly', 'COM handler {C1F85EF8-BCC2-4606-BB39-70C523715EB3}'],
-  ['\\Microsoft\\Windows\\DiskCleanup\\', 'SilentCleanup', 'Ready', 'Idle', '%windir%\\system32\\cleanmgr.exe /autoclean /d %systemdrive%'], ['\\PELORUS\\', 'Nightly Backup', 'Running', 'Daily', 'C:\\Tools\\backup.ps1'],
+  ['\\Microsoft\\Windows\\DiskCleanup\\', 'SilentCleanup', 'Ready', 'Idle', '%windir%\\system32\\cleanmgr.exe /autoclean /d %systemdrive%'], ['\\Bridge\\', 'Nightly Backup', 'Running', 'Daily', 'C:\\Tools\\backup.ps1'],
   ['\\Microsoft\\Windows\\Time Synchronization\\', 'SynchronizeTime', 'Ready', 'Weekly', '%windir%\\system32\\sc.exe start w32time task_started'], ['\\', 'GoogleUpdateTaskMachineUA', 'Disabled', 'Daily', 'GoogleUpdate.exe /ua /installsource scheduler'],
   ['\\Microsoft\\Windows\\Chkdsk\\', 'ProactiveScan', 'Ready', 'Idle', 'COM handler {CF4270F5-2E43-4468-83B3-A8C45BB33EA1}'], ['\\Microsoft\\Windows\\Maintenance\\', 'WinSAT', 'Ready', 'Idle', 'COM handler {A9A33436-678B-4C9C-A211-7CC38785E79D}'],
-].map(([folder, name, state, trig, act], i) => ({ name, folder, path: folder + name, state, enabled: state !== 'Disabled', lastRun: iso(i * 7 + 2), nextRun: state === 'Disabled' ? null : iso(-(i * 5 + 3)), lastResult: i === 3 ? '0x1' : i === 7 ? '0x41301' : '0x0', author: folder.startsWith('\\Microsoft') ? 'Microsoft Corporation' : 'PELORUS-WS01\\Admin', description: `${name} task`, actions: act, triggers: `${trig} · 2026-01-0${(i % 9) + 1}T03:00:00`, runAs: i % 3 ? 'SYSTEM' : 'Admin', highest: i % 2 === 0, hidden: false, missed: 0 }));
+].map(([folder, name, state, trig, act], i) => ({ name, folder, path: folder + name, state, enabled: state !== 'Disabled', lastRun: iso(i * 7 + 2), nextRun: state === 'Disabled' ? null : iso(-(i * 5 + 3)), lastResult: i === 3 ? '0x1' : i === 7 ? '0x41301' : '0x0', author: folder.startsWith('\\Microsoft') ? 'Microsoft Corporation' : 'BRIDGE-WS01\\Admin', description: `${name} task`, actions: act, triggers: `${trig} · 2026-01-0${(i % 9) + 1}T03:00:00`, runAs: i % 3 ? 'SYSTEM' : 'Admin', highest: i % 2 === 0, hidden: false, missed: 0 }));
 
 const apps = [
   ['Microsoft Edge', '131.0.2903.70', 'Microsoft Corporation', 612], ['Visual Studio Code', '1.96.2', 'Microsoft Corporation', 398], ['Google Chrome', '131.0.6778.205', 'Google LLC', 524],
@@ -94,9 +94,9 @@ const users = {
     { name: 'WDAGUtilityAccount', fullName: '', enabled: false, lastLogon: null, passwordRequired: true, sid: 'S-1-5-21-…-504', description: 'Windows Defender Application Guard', source: 'Local' },
   ],
   groups: [
-    ['Administrators', ['PELORUS-WS01\\Admin', 'PELORUS-WS01\\Administrator']], ['Users', ['NT AUTHORITY\\INTERACTIVE', 'NT AUTHORITY\\Authenticated Users', 'PELORUS-WS01\\svc-backup']],
-    ['Remote Desktop Users', []], ['Backup Operators', ['PELORUS-WS01\\svc-backup']], ['Event Log Readers', []], ['Hyper-V Administrators', ['PELORUS-WS01\\Admin']],
-    ['Guests', ['PELORUS-WS01\\Guest']], ['Performance Log Users', []], ['Remote Management Users', []], ['docker-users', ['PELORUS-WS01\\Admin']],
+    ['Administrators', ['BRIDGE-WS01\\Admin', 'BRIDGE-WS01\\Administrator']], ['Users', ['NT AUTHORITY\\INTERACTIVE', 'NT AUTHORITY\\Authenticated Users', 'BRIDGE-WS01\\svc-backup']],
+    ['Remote Desktop Users', []], ['Backup Operators', ['BRIDGE-WS01\\svc-backup']], ['Event Log Readers', []], ['Hyper-V Administrators', ['BRIDGE-WS01\\Admin']],
+    ['Guests', ['BRIDGE-WS01\\Guest']], ['Performance Log Users', []], ['Remote Management Users', []], ['docker-users', ['BRIDGE-WS01\\Admin']],
   ].map(([name, m]) => ({ name, description: `Members of ${name}`, sid: 'S-1-5-32-5xx', members: m.map((x) => ({ name: x, type: 'User', source: 'Local' })) })),
   policy: { 'Force user logoff how long after time expires?': 'Never', 'Minimum password age (days)': '0', 'Maximum password age (days)': '42', 'Minimum password length': '8', 'Length of password history maintained': '5', 'Lockout threshold': '10', 'Lockout duration (minutes)': '10', 'Lockout observation window (minutes)': '10' },
   sessions: ['Admin   console   1  Active   none   30.11.2026 08:14'],
@@ -123,7 +123,7 @@ function regRead(path) {
 
 const queries = {
   overview: () => ({
-    hostname: 'PELORUS-WS01', user: 'PELORUS-WS01\\Admin', elevated: false, osCaption: 'Microsoft Windows 11 Pro', displayVersion: '24H2', build: '26100.2605', edition: 'Professional', arch: '64-bit',
+    hostname: 'BRIDGE-WS01', user: 'BRIDGE-WS01\\Admin', elevated: false, osCaption: 'Microsoft Windows 11 Pro', displayVersion: '24H2', build: '26100.2605', edition: 'Professional', arch: '64-bit',
     installDate: iso(24 * 380), lastBoot: new Date(boot * 1000).toISOString(), registeredOwner: 'Admin', organization: 'Januam', windowsDir: 'C:\\WINDOWS', locale: 'de-DE', timezone: '(UTC+01:00) Amsterdam, Berlin, Bern, Rome, Stockholm, Vienna',
     manufacturer: 'Dell Inc.', model: 'XPS 15 9520', domain: 'WORKGROUP', partOfDomain: false, workgroup: 'WORKGROUP', domainRole: 0, totalMemory: 34089877504, systemType: 'x64-based PC', hypervisor: true, systemFamily: 'XPS',
     biosVendor: 'Dell Inc.', biosVersion: '1.27.0', biosDate: iso(24 * 160), serial: 'DEMO-7XK2Q3', board: 'Dell Inc. 0RH1JY', firmware: 'UEFI', secureBoot: 1,
@@ -166,7 +166,7 @@ const queries = {
   event_summary: () => ({ hours: Array.from({ length: 24 }, (_, i) => ({ hour: iso(24 - i), critical: i === 15 ? 1 : 0, error: Math.floor(rnd() * 3), warning: Math.floor(rnd() * 7) })), top: providers.slice(0, 7).map((p, i) => ({ provider: p, count: 40 - i * 5 })), critical: 1, error: 26, warning: 84 }),
   tasks: () => tasks,
   config: () => ({
-    hostname: 'PELORUS-WS01', dnsHostname: 'PELORUS-WS01', domain: 'WORKGROUP', partOfDomain: false, workgroup: 'WORKGROUP', description: 'Security engineering workstation', primaryDnsSuffix: '', rdpEnabled: false, rdpNla: true,
+    hostname: 'BRIDGE-WS01', dnsHostname: 'BRIDGE-WS01', domain: 'WORKGROUP', partOfDomain: false, workgroup: 'WORKGROUP', description: 'Security engineering workstation', primaryDnsSuffix: '', rdpEnabled: false, rdpNla: true,
     timeSource: 'time.windows.com,0x9', timeStatus: ['Leap Indicator: 0(no warning)', 'Stratum: 4 (secondary reference - syncd by (S)NTP)', 'Last Successful Sync Time: 30.11.2026 07:12:44', 'Source: time.windows.com,0x9', 'Poll Interval: 10 (1024s)'],
     timezone: '(UTC+01:00) Amsterdam, Berlin', pagefiles: [{ name: 'C:\\pagefile.sys', allocated: 4864, current: 412, peak: 980 }], pagefileAuto: true, crashDump: 7, autoReboot: true, dumpFile: '%SystemRoot%\\MEMORY.DMP',
     environment: [['System', 'ComSpec', '%SystemRoot%\\system32\\cmd.exe'], ['System', 'NUMBER_OF_PROCESSORS', '20'], ['System', 'OS', 'Windows_NT'], ['System', 'Path', 'C:\\WINDOWS\\system32;C:\\WINDOWS;C:\\Program Files\\Git\\cmd;C:\\Program Files\\nodejs\\'], ['System', 'PROCESSOR_ARCHITECTURE', 'AMD64'], ['System', 'TEMP', '%SystemRoot%\\TEMP'], ['User', 'OneDrive', 'C:\\Users\\Admin\\OneDrive'], ['User', 'Path', '%USERPROFILE%\\.cargo\\bin;%USERPROFILE%\\AppData\\Local\\Microsoft\\WindowsApps'], ['User', 'TEMP', '%USERPROFILE%\\AppData\\Local\\Temp']].map(([scope, name, value]) => ({ scope, name, value })),
@@ -188,7 +188,7 @@ const queries = {
     proxy: null, proxyEnabled: false, shares: [{ name: 'ADMIN$', path: 'C:\\WINDOWS', description: 'Remote Admin', special: true }, { name: 'C$', path: 'C:\\', description: 'Default share', special: true }, { name: 'IPC$', path: '', description: 'Remote IPC', special: true }],
   }),
   firewall_rules: () => Array.from({ length: 140 }, (_, i) => ({ name: `rule-${i}`, display: pick(['Core Networking - DNS (UDP-Out)', 'Remote Desktop - User Mode (TCP-In)', 'File and Printer Sharing (Echo Request - ICMPv4-In)', 'Microsoft Edge (mDNS-In)', 'Windows Remote Management (HTTP-In)', 'Docker Desktop Backend', 'Microsoft Teams', 'Network Discovery (SSDP-In)']), group: pick(['Core Networking', 'Remote Desktop', 'File and Printer Sharing', 'Microsoft Edge', '', 'Network Discovery']), direction: pick(['Inbound', 'Outbound']), action: rnd() > 0.1 ? 'Allow' : 'Block', enabled: rnd() > 0.45, profile: pick(['Any', 'Domain, Private', 'Public', 'Private']), source: 'Local' })),
-  software: () => ({ apps, store: ['Microsoft.WindowsTerminal', 'Microsoft.WindowsCalculator', 'Microsoft.Paint', 'Microsoft.WindowsNotepad', 'Microsoft.ScreenSketch', 'Microsoft.WindowsStore', 'Microsoft.XboxGamingOverlay', 'MicrosoftCorporationII.QuickAssist', 'Microsoft.PowerAutomateDesktop', 'SpotifyAB.SpotifyMusic'].map((n, i) => ({ name: n, version: `1.${i}.${2400 + i * 7}.0`, publisher: n.startsWith('Spotify') ? 'Spotify AB' : 'Microsoft Corporation', arch: 'X64', signature: n.startsWith('Spotify') ? 'Store' : 'System', family: `${n}_8wekyb3d8bbwe`, nonRemovable: i === 5 })), startup: [{ name: 'SecurityHealth', command: '%windir%\\system32\\SecurityHealthSystray.exe', location: 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run', user: 'Public' }, { name: 'OneDrive', command: '"C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe" /background', location: 'HKU\\S-1-5-21-…\\Run', user: 'PELORUS-WS01\\Admin' }, { name: 'Docker Desktop', command: 'C:\\Program Files\\Docker\\Docker\\Docker Desktop.exe -Autostart', location: 'HKU\\S-1-5-21-…\\Run', user: 'PELORUS-WS01\\Admin' }, { name: 'Teams', command: 'ms-teams.exe msteams:system-initiated', location: 'Startup', user: 'PELORUS-WS01\\Admin' }], hotfixes: ['KB5048667', 'KB5046617', 'KB5044284', 'KB5043080', 'KB5042098'].map((id, i) => ({ id, description: i ? 'Update' : 'Security Update', installedOn: iso(24 * (3 + i * 28)), by: 'NT AUTHORITY\\SYSTEM' })), winget: 'available' }),
+  software: () => ({ apps, store: ['Microsoft.WindowsTerminal', 'Microsoft.WindowsCalculator', 'Microsoft.Paint', 'Microsoft.WindowsNotepad', 'Microsoft.ScreenSketch', 'Microsoft.WindowsStore', 'Microsoft.XboxGamingOverlay', 'MicrosoftCorporationII.QuickAssist', 'Microsoft.PowerAutomateDesktop', 'SpotifyAB.SpotifyMusic'].map((n, i) => ({ name: n, version: `1.${i}.${2400 + i * 7}.0`, publisher: n.startsWith('Spotify') ? 'Spotify AB' : 'Microsoft Corporation', arch: 'X64', signature: n.startsWith('Spotify') ? 'Store' : 'System', family: `${n}_8wekyb3d8bbwe`, nonRemovable: i === 5 })), startup: [{ name: 'SecurityHealth', command: '%windir%\\system32\\SecurityHealthSystray.exe', location: 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run', user: 'Public' }, { name: 'OneDrive', command: '"C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe" /background', location: 'HKU\\S-1-5-21-…\\Run', user: 'BRIDGE-WS01\\Admin' }, { name: 'Docker Desktop', command: 'C:\\Program Files\\Docker\\Docker\\Docker Desktop.exe -Autostart', location: 'HKU\\S-1-5-21-…\\Run', user: 'BRIDGE-WS01\\Admin' }, { name: 'Teams', command: 'ms-teams.exe msteams:system-initiated', location: 'Startup', user: 'BRIDGE-WS01\\Admin' }], hotfixes: ['KB5048667', 'KB5046617', 'KB5044284', 'KB5043080', 'KB5042098'].map((id, i) => ({ id, description: i ? 'Update' : 'Security Update', installedOn: iso(24 * (3 + i * 28)), by: 'NT AUTHORITY\\SYSTEM' })), winget: 'available' }),
   security: () => ({
     defender: { service: true, antivirus: true, realtime: true, behavior: true, ioav: true, network: true, tamper: true, signatureVersion: '1.421.1544.0', signatureUpdated: iso(5), engine: '1.1.24090.11', product: '4.18.24090.11', quickScan: iso(18), fullScan: iso(24 * 21), mode: 'Normal' },
     threats: [{ id: 2147735503, time: iso(24 * 12), resources: 'file:_C:\\Users\\Admin\\Downloads\\keygen.zip', action: true, process: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' }],
@@ -212,7 +212,7 @@ const queries = {
 const remote = [{ host: 'FILESRV01', group: 'Servers', note: 'File server' }, { host: 'PC-RECEPTION', group: 'Workstations', note: 'Front desk' }, { host: '192.168.178.20', group: 'Lab', note: 'Test VM' }];
 const audit = [
   { ts: Date.now() / 1000 - 3600, action: 'service.restart', args: { name: 'Spooler' }, ok: true, message: 'Service Spooler restarted', elevated: true, user: 'Admin' },
-  { ts: Date.now() / 1000 - 7200, action: 'registry.set', args: { path: 'HKCU\\Software\\PELORUS', name: 'Theme', type: 'String', data: 'dark' }, ok: true, message: 'Value saved · backup: 1764500000-HKCU_Software_PELORUS.reg', elevated: false, user: 'Admin' },
+  { ts: Date.now() / 1000 - 7200, action: 'registry.set', args: { path: 'HKCU\\Software\\Bridge', name: 'Theme', type: 'String', data: 'dark' }, ok: true, message: 'Value saved · backup: 1764500000-HKCU_Software_Bridge.reg', elevated: false, user: 'Admin' },
   { ts: Date.now() / 1000 - 86400, action: 'device.disable', args: { id: 'USB\\VID_046D&PID_C52B\\5&2D3' }, ok: false, message: 'Access is denied.', elevated: false, user: 'Admin' },
 ];
 
@@ -220,14 +220,14 @@ export const demo = {
   async call(cmd, args = {}) {
     await new Promise((r) => setTimeout(r, cmd === 'live' ? 10 : 260 + rnd() * 380));
     switch (cmd) {
-      case 'app_info': return { name: 'PELORUS Bridge', version: '0.2.0', elevated: false, windows: false, demo: true, dataDir: 'C:\\Users\\Admin\\AppData\\Roaming\\org.pelorus.bridge', user: 'Admin' };
+      case 'app_info': return { name: 'Bridge Computer Management', version: '0.2.0', elevated: false, windows: false, demo: true, dataDir: 'C:\\Users\\Admin\\AppData\\Roaming\\io.github.smyrna-pergamum.bridge-computer-management', user: 'Admin' };
       case 'live': {
         cpuT += 1;
         const cpu = 14 + 10 * Math.sin(cpuT / 7) + rnd() * 9;
         const cores = Array.from({ length: 20 }, (_, i) => Math.max(1, Math.min(100, cpu + (rnd() - 0.5) * 30 + (i < 6 ? 8 : -4))));
         return {
           cpu, cores, frequency: 2688, memTotal: 34089877504, memUsed: 21.4 * GB + rnd() * 0.4 * GB, memAvailable: 10.3 * GB, swapTotal: 4.75 * GB, swapUsed: 0.4 * GB,
-          rx: 1.8e6 + rnd() * 2.4e6, tx: 2.4e5 + rnd() * 3e5, interfaces: [], processCount: 287, uptime: Date.now() / 1000 - boot, bootTime: boot, hostname: 'PELORUS-WS01', osVersion: 'Windows 11 Pro 24H2',
+          rx: 1.8e6 + rnd() * 2.4e6, tx: 2.4e5 + rnd() * 3e5, interfaces: [], processCount: 287, uptime: Date.now() / 1000 - boot, bootTime: boot, hostname: 'BRIDGE-WS01', osVersion: 'Windows 11 Pro 24H2',
           processes: procs.map((p, i) => ({ name: p.name, pid: p.pid, cpu: Math.max(0, (20 - i) * 0.3 * rnd() * (cpu / 15)), memory: (p.mb + rnd() * 20) * 1048576, read: rnd() * 2e5, write: rnd() * 1e5, status: 'Run', exe: `C:\\Program Files\\${p.name}`, parent: 1780, start: boot + i * 300 })).sort((a, b) => b.cpu - a.cpu),
         };
       }
@@ -244,11 +244,11 @@ export const demo = {
       }
       case 'cleanup_candidates': return [['User temporary files', 'C:\\Users\\Admin\\AppData\\Local\\Temp', 3.4, 'storage.clean_temp'], ['Windows temporary files', 'C:\\Windows\\Temp', 0.9, ''], ['Windows Update download cache', 'C:\\Windows\\SoftwareDistribution\\Download', 2.7, ''], ['Delivery Optimization cache', 'C:\\Windows\\ServiceProfiles\\…\\DeliveryOptimization', 1.2, ''], ['Crash dumps', 'C:\\Users\\Admin\\AppData\\Local\\CrashDumps', 0.6, ''], ['Edge cache', 'C:\\Users\\Admin\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\Cache', 0.8, ''], ['Downloads folder', 'C:\\Users\\Admin\\Downloads', 14.6, '']].map(([label, path, g, action]) => ({ label, path, size: g * GB, files: Math.floor(g * 3000), partial: false, action }));
       case 'audit_log': return audit;
-      case 'registry_backups': return [{ file: '1764500000-HKCU_Software_PELORUS.reg', size: 2048 }];
+      case 'registry_backups': return [{ file: '1764500000-HKCU_Software_Bridge.reg', size: 2048 }];
       case 'remote_hosts': if (args.set) { remote.splice(0, remote.length, ...args.set); } return remote;
       case 'launch': case 'open_data_folder': return null;
       case 'relaunch_elevated': throw new Error('UAC relaunch is only available in the desktop app');
-      case 'save_report': return `Documents\\PELORUS Bridge\\Reports\\${args.name}`;
+      case 'save_report': return `Documents\\Bridge Computer Management\\Reports\\${args.name}`;
       default: throw new Error(`Unknown command ${cmd}`);
     }
   },

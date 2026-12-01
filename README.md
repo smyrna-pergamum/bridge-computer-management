@@ -1,124 +1,126 @@
-<p align="center"><img src="design/icon-1024.png" width="112" alt="PELORUS Bridge icon"/></p>
+<p align="center"><img src="design/icon-1024.png" width="112" alt="Bridge Computer Management icon"/></p>
 
-<h1 align="center">PELORUS Bridge</h1>
-<p align="center"><b>Computer Management Center for Windows 10 / 11</b><br/>
-One modern console for Device Manager, Disk Management, Services, Event Viewer, Task Scheduler, Users &amp; Groups, Network, Security, Registry, Power and Storage — with live telemetry, an audit trail and a strict safety model.</p>
+<h1 align="center">Bridge Computer Management</h1>
+
+<p align="center"><b>One modern console for managing a Windows 10 / 11 computer.</b><br/>
+Device Manager, Disk Management, Services, Event Viewer, Task Scheduler, Users &amp; Groups, Network, Security, Registry, Power and Storage in one window, with live telemetry, an audit trail and a strict safety model.</p>
 
 <p align="center">
-  <img src="design/screenshot-dark-overview.png" width="32%" alt="System overview (dark)"/>
-  <img src="design/screenshot-dark-security.png" width="32%" alt="Security center (dark)"/>
-  <img src="design/screenshot-light-services.png" width="32%" alt="Services (light)"/>
+  <a href="https://github.com/smyrna-pergamum/bridge-computer-management/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/smyrna-pergamum/bridge-computer-management?label=download&color=2f6fe8"/></a>
+  <a href="https://github.com/smyrna-pergamum/bridge-computer-management/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/smyrna-pergamum/bridge-computer-management/build.yml?branch=main"/></a>
+  <img alt="Platforms" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078d4"/>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-green"/></a>
 </p>
 
-> **Name.** On a ship, the *bridge* is where every system is commanded from; a *pelorus* is the bearing instrument mounted there. The icon combines a ship's helm with a compass rose whose north point is highlighted.
+<p align="center">
+  <img src="design/screenshot-dark-overview.png" width="32%" alt="System overview, dark theme"/>
+  <img src="design/screenshot-dark-security.png" width="32%" alt="Security center, dark theme"/>
+  <img src="design/screenshot-light-services.png" width="32%" alt="Services, light theme"/>
+</p>
 
----
+## Download
 
-## Status — v0.2.0
+Get the files from the **[latest release](https://github.com/smyrna-pergamum/bridge-computer-management/releases/latest)**.
 
-| Roadmap step | State |
-|---|---|
-| 1. Windows 10/11 hardware & system inventory | ✅ Live (CIM/WMI, registry, sysinfo) |
-| 2. Device Manager, Services, Disk Management | ✅ Live read + guarded actions |
-| 3. Event Viewer, Task Scheduler, Network | ✅ Live read + guarded actions |
-| 4. Users & Groups, Software, Drivers | ✅ Live read + guarded actions |
-| 5. Registry, Security, Power, Storage | ✅ Live read + guarded actions |
-| 6. UAC elevation, audit log, rollback | ✅ UAC relaunch, JSONL audit log, automatic `.reg` backup + restore for registry edits. Other actions are logged but not auto-reversible. |
-| 7. MSI / EXE build & Windows test | ⚙️ GitHub Actions builds portable EXE + MSI + NSIS on `windows-latest` (plus Linux `.deb/.rpm/.AppImage` and macOS `.dmg`) and runs every read-only provider against a real Windows system first. **Not yet tested by hand on Windows 10/11 hardware.** |
+| Platform | File | When to use it |
+|---|---|---|
+| **Windows 10 / 11 (x64)** | `…_x64-setup.exe` | Recommended installer (per-user or per-machine) |
+| | `…_x64_en-US.msi` | Managed / GPO deployment |
+| | `Bridge-Computer-Management-portable.exe` | Run without installing |
+| Linux (x64) | `.deb` · `.rpm` | Preview only, see the platform note |
+| macOS (Apple silicon) | `.dmg` | Preview only, see the platform note |
 
-The browser preview (`npm run dev`) uses a clearly labelled **DEMO DATA** set. The desktop build never uses demo data.
+`SHA256SUMS.txt` in each release lists the checksum of every file.
+
+* **The builds are not code-signed yet.** On Windows, SmartScreen shows *"Windows protected your PC"*: choose **More info → Run anyway**. On macOS, right-click the app and choose **Open**.
+* **Windows is the target platform.** Every management module runs through Windows PowerShell, CIM/WMI and built-in Windows tools. The Linux and macOS builds open the console with live CPU, memory, network and process telemetry and the storage analyzer. The Windows modules show a "Could not start PowerShell" error there.
+* WebView2 is required. It is built into Windows 11 and Windows 10 21H2+, and the installers add it if it is missing.
 
 ## Modules
 
-| Module | Read | Actions (all confirmed + audited) |
+| Module | What you see | What you can do (confirmed and audited) |
 |---|---|---|
-| **System Overview** | OS/build/edition, model, BIOS/UEFI, Secure Boot, CPU/GPU/RAM modules/monitors, live CPU (per core), memory, volumes, network, processes, 9-point health check | Open classic consoles |
-| **Device Manager** | All PnP devices by class, hidden devices, problem codes (decoded), driver/INF/hardware IDs, install history | Enable / disable 🛡, scan for hardware changes 🛡 |
-| **Disk Management** | Physical disks (bus, media, health, temperature, wear, power-on hours), partition map, volumes | Optimize/TRIM 🛡, online scan (`Repair-Volume -Scan`) 🛡. *Format / delete partition deliberately not implemented → opens diskmgmt.msc* |
-| **Services** | State, startup type incl. delayed, account, PID, path, dependencies, recovery, SDDL | Start / stop / restart 🛡, startup type 🛡 |
-| **Users & Groups** | Local users, groups & members, admins, stale accounts, password age, `net accounts` policy, sessions | Enable / disable 🛡 (refuses your own account), add / remove group members 🛡 |
-| **Event Viewer** | Every log incl. Applications & Services, level/time/count filters, full text, 24 h histogram, top sources | — (read-only) |
-| **Task Scheduler** | All tasks via COM: triggers, actions, run-as, last result, next run, non-Microsoft filter (persistence review) | Run / end / enable / disable |
-| **Computer Configuration** | Name, domain/workgroup, time sync, RDP + NLA, page file, crash dump, restore points, features, environment | Rename 🛡, description 🛡, restore point 🛡, scheduled restart 🛡 / cancel |
-| **Network** | Adapters (IP, gateway, DNS, profile), live throughput, firewall profiles + rules, TCP/UDP endpoints → process, routes, DNS cache, shares, proxy | Flush DNS, renew DHCP 🛡, adapter enable/disable 🛡, firewall profile **on** 🛡 (turning off is not offered) |
-| **Software** | Desktop apps (64/32-bit, machine/user), Store packages, startup entries, hotfixes | Launch the app's own uninstaller (command read from registry, never from the UI) |
-| **Security Center** | Score over 13 controls: Defender (real-time, tamper, signatures), firewall, UAC level, BitLocker, TPM, Secure Boot, VBS/HVCI, LSA PPL, SMBv1, update age, RDP; threat history | Quick scan 🛡, signature update 🛡 |
-| **Drivers Center** | Every signed driver: provider, version, date, INF, signature, age flags | Check Windows Update for driver updates |
-| **Registry Manager** | Hives, favourites (Run keys, IFEO, Winlogon, policies…), subkeys, typed values | Set / create / delete value — **automatic `.reg` backup first**, HKLM 🛡, SAM/SECURITY/BCD blocked, restore from backup 🛡 |
-| **Power Management** | Plans, AC/DC timeouts, lid/button actions, CPU min/max, battery health (design vs full charge), sleep states, power requests | Activate plan, edit timeouts, hibernate on/off 🛡, battery report |
-| **Storage Analyzer** | Native Rust walker (skips junctions, 25 s budget): treemap, folder sizes, top 60 files, file types; cleanup candidates | Clean `%TEMP%` (> 24 h), empty Recycle Bin, open cleanmgr / Storage Sense |
-| **Remote Management** | Saved hosts; probe ping / WinRM / RDP / SMB / RPC; CIM inventory over WinRM with your Windows credentials | Open RDP, remote Computer Management, remote Event Viewer, remote Services |
-| **Activity Log** | Every action with arguments, result, elevation, user | — |
+| **System Overview** | OS, build, model, BIOS/UEFI, Secure Boot, CPU/GPU/RAM/monitors, live per-core CPU, memory, volumes, network, processes, 9-point health check | Open the classic Windows consoles |
+| **Device Manager** | All PnP devices by class, hidden devices, decoded problem codes, driver/INF/hardware IDs | Enable / disable 🛡, scan for hardware changes 🛡 |
+| **Disk Management** | Physical disks (bus, health, temperature, wear, power-on hours), partition map, volumes | Optimize/TRIM 🛡, online scan 🛡 |
+| **Services** | State, startup type (incl. delayed), account, PID, path, dependencies, recovery | Start / stop / restart 🛡, change startup type 🛡 |
+| **Users & Groups** | Local users and groups, administrators, stale accounts, password age, account policy | Enable / disable 🛡 (never your own account), add / remove group members 🛡 |
+| **Event Viewer** | Every log, level/time filters, full text, 24 h histogram, top sources | Read-only |
+| **Task Scheduler** | All tasks with triggers, actions, run-as, last result and next run; a non-Microsoft filter for persistence review | Run / end / enable / disable |
+| **Computer Configuration** | Name, domain/workgroup, time sync, RDP + NLA, page file, crash dump, restore points, optional features, environment | Rename 🛡, description 🛡, restore point 🛡, scheduled restart 🛡 |
+| **Network** | Adapters, live throughput, firewall profiles and rules, TCP/UDP endpoints → process, routes, DNS cache, shares, proxy | Flush DNS, renew DHCP 🛡, adapter on/off 🛡, firewall profile **on** 🛡 |
+| **Software** | Desktop apps (64/32-bit, machine/user), Store packages, startup entries, hotfixes | Launch the app's own uninstaller |
+| **Security Center** | Score over 13 controls: Defender, firewall, UAC, BitLocker, TPM, Secure Boot, VBS/HVCI, LSA protection, SMBv1, update age, RDP; threat history | Quick scan 🛡, signature update 🛡 |
+| **Drivers Center** | Every driver with provider, version, date, INF, signature and age | Check Windows Update for driver updates |
+| **Registry Manager** | Hives, favourites (Run keys, IFEO, Winlogon, policies…), typed values | Set / create / delete values with an **automatic `.reg` backup first**, restore from backup 🛡 |
+| **Power Management** | Plans, AC/DC timeouts, lid and button actions, CPU limits, battery health, sleep states, power requests | Activate plan, edit timeouts, hibernate on/off 🛡, battery report |
+| **Storage Analyzer** | Treemap, folder sizes, 60 largest files, file types, cleanup candidates | Clean old `%TEMP%` files, empty the Recycle Bin |
+| **Remote Management** | Saved hosts; ping / WinRM / RDP / SMB / RPC probes; CIM inventory over WinRM | Open RDP and remote consoles |
+| **Activity Log** | Every change with arguments, result, elevation and user | — |
 
-🛡 = requires the app to run as administrator.
+🛡 = needs the app to run as administrator. The app asks to restart itself through the normal UAC prompt.
 
-UI: dark + light (follows Windows), compact/comfortable density, responsive down to a 760 px window (the sidebar collapses to icons below 1000 px), `Ctrl K` command palette (modules, actions, 23 classic tools, registry paths, folders), right-click row menus, sortable/filterable tables with CSV export, detail drawers, HTML system report export, `Alt 1–9`, `F5`.
-
-## Architecture
-
-```
-index.html, src/            Vanilla JS + CSS (Vite). No framework, no CDN, no web fonts (Segoe UI Variable).
-  main.js                   Router, live telemetry bus, command palette, report export
-  api.js                    Tauri IPC bridge (+ demo fallback in a plain browser)
-  ui.js                     Table, drawer, dialog, toast, SVG charts
-  pages/*.js                One render function per module
-src-tauri/src/
-  main.rs                   Tauri commands, UAC relaunch, tool launcher whitelist
-  ps.rs                     PowerShell runner (-EncodedCommand, env-var arguments, timeouts) + validators
-  providers.rs              Read-only inventory scripts (CIM/WMI, Storage, NetTCPIP, COM)
-  actions.rs                Whitelisted state-changing actions
-  audit.rs                  JSONL audit log
-  metrics.rs                Live CPU/memory/network/process telemetry (sysinfo, no PowerShell)
-  storage.rs                Native folder-size walker
-```
+**Interface:** dark and light themes (follows Windows), compact or comfortable density, `Ctrl K` command palette, right-click row menus, sortable tables with CSV export, HTML system report, `Alt 1–9` and `F5` shortcuts. The layout adapts down to a 760 px window, and the sidebar collapses to icons below 1000 px.
 
 ## Safety model
 
 * **Read-only by default.** Inventory runs with your current rights.
-* **No silent elevation.** Admin-only actions return `ELEVATION_REQUIRED`; the UI offers *Restart as administrator*, which goes through the normal UAC prompt.
-* **No script injection.** PowerShell scripts are compile-time constants. User values are validated in Rust and passed only as environment variables (`$env:PB_*`), never concatenated into script text. Scripts are sent with `-EncodedCommand`.
-* **Whitelists everywhere.** Only the listed action kinds and the listed classic tools can be invoked.
-* **Impact summaries.** Every change shows a confirmation dialog explaining consequences.
-* **Registry rollback.** A `.reg` export precedes every write or delete; the change aborts if the backup fails.
-* **Audit.** `%APPDATA%\org.pelorus.bridge\audit.log` (JSON lines).
-* **Intentionally out of scope:** formatting/partitioning, turning the firewall off, deleting registry keys, creating accounts with passwords, installing anything remotely.
+* **No silent elevation.** Admin-only actions return `ELEVATION_REQUIRED`, and the UI offers *Restart as administrator* through the standard UAC prompt.
+* **No script injection.** PowerShell scripts are compile-time constants. User values are validated in Rust and passed only as environment variables (`$env:PB_*`), never concatenated into script text, and scripts are sent with `-EncodedCommand`.
+* **Whitelists only.** Only the listed action kinds and classic tools can be invoked.
+* **Impact first.** Every change shows a confirmation dialog that explains its consequences.
+* **Registry rollback.** A `.reg` export precedes every registry write or delete, and the change is aborted if the backup fails.
+* **Audit log.** `%APPDATA%\io.github.smyrna-pergamum.bridge-computer-management\audit.log` (JSON lines).
+* **Deliberately out of scope:** formatting or partitioning disks, turning the firewall off, deleting registry keys, creating accounts with passwords, installing anything remotely.
 
-## Build
+## Build from source
 
-### Option A — GitHub Actions (no local toolchain)
-The workflow `.github/workflows/build.yml` builds on all three platforms and uploads one artifact per platform:
-
-| Artifact | Runner | Contents |
-|---|---|---|
-| **PELORUS-Bridge-windows-x64** | `windows-latest` | `PELORUS-Bridge-portable.exe`, `.msi`, NSIS `-setup.exe` |
-| **PELORUS-Bridge-linux-x64** | `ubuntu-22.04` | `.deb`, `.rpm`, `.AppImage` |
-| **PELORUS-Bridge-macos-arm64** | `macos-latest` | `.dmg`, zipped `.app` |
-
-Pushing a tag such as `v0.2.0` also attaches them to a draft release.
-
-> **Platform note.** PELORUS Bridge manages *Windows*: every inventory module and action runs through Windows PowerShell, CIM/WMI and Windows tools. The Linux and macOS builds start, show the UI and live CPU/memory/network/process telemetry and the storage analyzer, but the Windows modules show a "Could not start PowerShell" error there. They are packaged so the console can be evaluated and developed on any desktop.
-
-### Option B — locally on Windows
-Requirements: Node.js 20+, Rust stable (MSVC), Visual Studio Build Tools (C++), WebView2 (preinstalled on Windows 10 21H2+/11).
+Requirements: Node.js 20+, Rust stable (MSVC on Windows) and the Visual Studio C++ Build Tools.
 
 ```powershell
 npm install
-npm run tauri dev      # run with hot reload
-cargo test --manifest-path src-tauri/Cargo.toml   # unit + live provider smoke tests
-npm run tauri build    # EXE + MSI + NSIS under src-tauri/target/release/
+npm run tauri dev                                   # desktop app with hot reload
+cargo test --manifest-path src-tauri/Cargo.toml     # unit tests + live Windows provider smoke test
+npm run tauri build                                 # installers under src-tauri/target/release/bundle/
 ```
 
-Browser-only UI preview with demo data: `npm run dev` → http://127.0.0.1:5173
+`npm run dev` opens a browser-only preview at http://127.0.0.1:5173 with a clearly labelled **DEMO DATA** set. The desktop app never uses demo data.
 
-Regenerate icons after editing `design/pelorus-bridge-icon.svg`: render it to `design/icon-1024.png`, then `npm run icons` (the hand-tuned small-size `icon.ico` lives in `src-tauri/icons/`).
+**CI and releases.** [`.github/workflows/build.yml`](.github/workflows/build.yml) tests and builds on Windows, Linux and macOS for every push. Pushing a `v*` tag publishes a GitHub release with every platform's files, the checksums and [release notes](.github/release-notes.md):
 
-## Known limitations / next steps
+```powershell
+git tag v0.2.1
+git push origin v0.2.1
+```
 
-* Not yet validated by hand on physical Windows 10 and 11 machines; localized Windows (DE/TR) may show localized labels in `net accounts`, `w32tm` and `powercfg /a` text panels.
-* Some reads need elevation (Security event log, TPM, BitLocker details, SMB config, restore points, optional features); the UI says so where relevant.
-* Rollback exists for registry edits only. Service/device/task changes are audited but must be reverted manually.
-* Code signing is not configured — Windows SmartScreen will warn on first run until the EXE/MSI is signed.
-* Remote management is read-only inventory; remote *actions* would need an authenticated agent design.
+**Icons.** After editing `design/bridge-icon.svg`, render it to `design/icon-1024.png` and run `npm run icons`. The hand-tuned small-size `icon.ico` lives in `src-tauri/icons/`.
+
+## Project layout
+
+```
+index.html, src/        Vanilla JS + CSS (Vite). No framework, no CDN, no web fonts.
+  main.js               Router, live telemetry, command palette, report export
+  api.js                Tauri IPC bridge (demo fallback in a plain browser)
+  ui.js                 Table, drawer, dialog, toast, SVG charts
+  pages/*.js            One render function per module
+src-tauri/src/
+  main.rs               Tauri commands, UAC relaunch, tool launcher whitelist
+  ps.rs                 PowerShell runner (-EncodedCommand, env-var arguments, timeouts) + validators
+  providers.rs          Read-only inventory scripts (CIM/WMI, Storage, NetTCPIP, COM)
+  actions.rs            Whitelisted state-changing actions
+  audit.rs              JSONL audit log
+  metrics.rs            Live CPU/memory/network/process telemetry (sysinfo)
+  storage.rs            Native folder-size walker
+```
+
+## Known limitations
+
+* Not yet tested by hand on physical Windows 10 and 11 machines. CI runs every read-only provider against a real Windows Server runner.
+* On localized Windows (e.g. German or Turkish), the `net accounts`, `w32tm` and `powercfg /a` text panels show localized labels.
+* Some reads need administrator rights (Security event log, TPM, BitLocker details, SMB configuration, restore points). The UI says so where relevant.
+* Rollback exists for registry edits only. Service, device and task changes are audited but must be reverted by hand.
+* Remote management is read-only inventory.
 
 ## License
-[MIT](LICENSE)
+
+[MIT](LICENSE) © 2026 smyrna-pergamum

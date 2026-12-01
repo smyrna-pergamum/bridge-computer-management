@@ -23,7 +23,7 @@ export const MODULES = [
   { id: 'power', group: 'Advanced', label: 'Power Management', icon: 'power', desc: 'Power plans, display / sleep / hibernate timeouts, battery health and sleep blockers.', load: () => A().then((m) => m.power) },
   { id: 'storage', group: 'Advanced', label: 'Storage Analyzer', icon: 'storage', desc: 'Folder sizes, largest files, file types and cleanup candidates.', load: () => H().then((m) => m.storage) },
   { id: 'remote', group: 'Advanced', label: 'Remote Management', icon: 'remote', desc: 'Probe and inventory other Windows computers over WinRM, or open RDP and remote consoles.', load: () => N().then((m) => m.remote) },
-  { id: 'audit', group: 'System', label: 'Activity Log', icon: 'audit', desc: 'Every change made through PELORUS Bridge, with arguments, result and elevation state.', load: () => A().then((m) => m.audit) },
+  { id: 'audit', group: 'System', label: 'Activity Log', icon: 'audit', desc: 'Every change made through Bridge Computer Management, with arguments, result and elevation state.', load: () => A().then((m) => m.audit) },
   { id: 'settings', group: 'System', label: 'Settings', icon: 'settings', desc: 'Theme, density, telemetry interval, privileges and the safety model.', load: () => A().then((m) => m.settings) },
 ];
 
@@ -109,7 +109,7 @@ const QUICK = [
   ['Flush DNS cache', () => api.act('network.flushdns', {}, { skipConfirm: true })],
   ['Defender quick scan', () => api.act('defender.quickscan', {}, { title: 'Run a Defender quick scan?', admin: true })],
   ['Update Defender signatures', () => api.act('defender.update', {}, { title: 'Update Defender signatures', admin: true })],
-  ['Create system restore point', () => api.act('config.restorepoint', { text: 'PELORUS Bridge checkpoint' }, { title: 'Create a restore point?', admin: true })],
+  ['Create system restore point', () => api.act('config.restorepoint', { text: 'Bridge Computer Management checkpoint' }, { title: 'Create a restore point?', admin: true })],
   ['Generate battery report', () => api.act('power.batteryreport', {}, { skipConfirm: true })],
   ['Restart as administrator', () => askElevation()],
   ['Export system report', () => report()],
@@ -163,8 +163,8 @@ async function report() {
   const [o, h, d, sec, sw, svc] = await Promise.all(['overview', 'health', 'disks', 'security', 'software', 'services'].map((m) => api.query(m).catch(() => null)));
   const s = live.last || {};
   const row = (k, v) => `<tr><th>${esc(k)}</th><td>${v ?? '—'}</td></tr>`;
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>PELORUS Bridge report — ${esc(o?.hostname)}</title><style>body{font:13px/1.5 'Segoe UI',system-ui,sans-serif;color:#1b2430;max-width:1000px;margin:32px auto;padding:0 24px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:28px 0 8px;border-bottom:2px solid #1b4fd8;padding-bottom:4px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e3e8ef;vertical-align:top}th{width:240px;color:#5b6778;font-weight:600}.ok{color:#11804f}.warn{color:#b26b00}.bad{color:#c62828}small{color:#5b6778}</style></head><body>
-    <h1>PELORUS Bridge — System report</h1><small>${esc(o?.hostname)} · generated ${new Date().toLocaleString()} ${isTauri ? '' : '· DEMO DATA'}</small>
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Bridge Computer Management report — ${esc(o?.hostname)}</title><style>body{font:13px/1.5 'Segoe UI',system-ui,sans-serif;color:#1b2430;max-width:1000px;margin:32px auto;padding:0 24px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:28px 0 8px;border-bottom:2px solid #1b4fd8;padding-bottom:4px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e3e8ef;vertical-align:top}th{width:240px;color:#5b6778;font-weight:600}.ok{color:#11804f}.warn{color:#b26b00}.bad{color:#c62828}small{color:#5b6778}</style></head><body>
+    <h1>Bridge Computer Management — System report</h1><small>${esc(o?.hostname)} · generated ${new Date().toLocaleString()} ${isTauri ? '' : '· DEMO DATA'}</small>
     <h2>System</h2><table>${row('Computer', esc(`${o?.manufacturer} ${o?.model}`))}${row('Operating system', esc(`${o?.osCaption} ${o?.displayVersion} (build ${o?.build}) ${o?.arch}`))}${row('Domain / workgroup', esc(o?.partOfDomain ? o.domain : o?.workgroup))}${row('Last boot', date(o?.lastBoot))}${row('Uptime', duration(s.uptime))}${row('Processor', esc(o?.cpus?.map((c) => `${c.name} (${c.cores}C/${c.threads}T)`).join(', ')))}${row('Memory', `${bytes(o?.totalMemory)} · ${o?.memory?.length} module(s)`)}${row('Graphics', esc(o?.gpus?.map((g) => g.name).join(', ')))}${row('BIOS', esc(`${o?.biosVendor} ${o?.biosVersion} · ${o?.firmware} · Secure Boot ${o?.secureBoot ? 'on' : 'off'}`))}${row('Serial', esc(o?.serial))}</table>
     <h2>Health</h2><table>${(h || []).map((c) => row(c.name, `<span class="${c.state}">${c.state.toUpperCase()}</span> — ${esc(c.detail)}`)).join('')}</table>
     <h2>Storage</h2><table>${(d?.volumes || []).filter((v) => v.letter).map((v) => row(`${v.letter}: ${v.label || ''}`, `${esc(v.fs)} · ${bytes(v.free)} free of ${bytes(v.size)} · ${esc(v.health)}`)).join('')}${(d?.disks || []).map((k) => row(`Disk ${k.number}`, esc(`${k.name} · ${k.media || ''} ${k.bus} · ${bytes(k.size)} · ${k.health}`))).join('')}</table>
@@ -172,7 +172,7 @@ async function report() {
     <h2>Software</h2><table>${row('Installed programs', sw?.apps?.length)}${row('Store packages', sw?.store?.length)}${row('Startup entries', esc(sw?.startup?.map((x) => x.name).join(', ')))}${row('Recent updates', esc(sw?.hotfixes?.slice(0, 6).map((x) => x.id).join(', ')))}</table>
     <h2>Services</h2><table>${row('Total / running', `${svc?.length} / ${svc?.filter((x) => x.state === 'Running').length}`)}${row('Automatic but stopped', esc(svc?.filter((x) => x.start === 'Auto' && x.state !== 'Running').map((x) => x.name).join(', ') || 'None'))}</table>
     </body></html>`;
-  exportFile(`PELORUS-Bridge-${o?.hostname || 'report'}-${new Date().toISOString().slice(0, 10)}.html`, html);
+  exportFile(`Bridge-Computer-Management-${o?.hostname || 'report'}-${new Date().toISOString().slice(0, 10)}.html`, html);
 }
 
 // ── Boot ───────────────────────────────────────────────────

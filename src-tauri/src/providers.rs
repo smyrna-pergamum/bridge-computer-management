@@ -278,7 +278,8 @@ $rec = Get-CimInstance Win32_OSRecoveryConfiguration
 $sysEnv = @([Environment]::GetEnvironmentVariables('Machine').GetEnumerator() | Sort-Object Key | ForEach-Object { [pscustomobject]@{ scope = 'System'; name = $_.Key; value = "$($_.Value)" } })
 $usrEnv = @([Environment]::GetEnvironmentVariables('User').GetEnumerator() | Sort-Object Key | ForEach-Object { [pscustomobject]@{ scope = 'User'; name = $_.Key; value = "$($_.Value)" } })
 $rp = @(); try { $rp = @(Get-ComputerRestorePoint -ErrorAction Stop | ForEach-Object { [pscustomobject]@{ seq = $_.SequenceNumber; description = $_.Description; time = D ([Management.ManagementDateTimeConverter]::ToDateTime($_.CreationTime)); type = $_.RestorePointType } }) } catch {}
-$feat = @(); try { $feat = @(Get-WindowsOptionalFeature -Online -ErrorAction Stop | Where-Object State -eq 'Enabled' | ForEach-Object FeatureName | Sort-Object) } catch {}
+# Win32_OptionalFeature is fast and needs no elevation; Get-WindowsOptionalFeature -Online can take minutes when elevated.
+$feat = @(); try { $feat = @(Get-CimInstance Win32_OptionalFeature -Filter 'InstallState = 1' -ErrorAction Stop | ForEach-Object Name | Sort-Object) } catch {}
 J ([pscustomobject]@{
   hostname = $env:COMPUTERNAME; dnsHostname = $cs.DNSHostName; domain = $cs.Domain; partOfDomain = $cs.PartOfDomain; workgroup = $cs.Workgroup
   description = $os.Description; primaryDnsSuffix = (RegV 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters' 'Domain')

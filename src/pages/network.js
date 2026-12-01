@@ -65,7 +65,7 @@ export async function network(root, params = {}) {
 export async function remote(root) {
   let hosts = (await api.remoteHosts()) || [];
   const status = {};
-  root.innerHTML = `<div class="callout info">${icon('info')}<div><b>Consent-based, read-only by default</b><small>Probes use ICMP and TCP (135/445/3389) plus WinRM. Inventory uses CIM over WinRM with <i>your current Windows credentials</i> (Kerberos in a domain). Nothing is installed on the remote machine and no credentials are stored by PELORUS Bridge.</small></div></div>
+  root.innerHTML = `<div class="callout info">${icon('info')}<div><b>Consent-based, read-only by default</b><small>Probes use ICMP and TCP (135/445/3389) plus WinRM. Inventory uses CIM over WinRM with <i>your current Windows credentials</i> (Kerberos in a domain). Nothing is installed on the remote machine and no credentials are stored by Bridge Computer Management.</small></div></div>
     <div class="toolbar-row"><button class="btn primary" id="rmAdd">${icon('plus')} Add computer</button><button class="btn" id="rmProbe">${icon('radar')} Probe all</button><span class="faint small" id="rmMeta"></span></div>
     <div class="host-grid" id="rmGrid"></div>`;
   const grid = root.querySelector('#rmGrid');

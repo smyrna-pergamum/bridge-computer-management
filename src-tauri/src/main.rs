@@ -1,5 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-//! PELORUS Bridge — Computer Management Center for Windows 10/11.
+//! Bridge Computer Management — for Windows 10/11.
 
 mod actions;
 mod audit;
@@ -37,7 +37,7 @@ fn elevated() -> bool {
 }
 
 fn data_dir(app: &AppHandle) -> PathBuf {
-    let d = app.path().app_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("pelorus-bridge"));
+    let d = app.path().app_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("bridge-computer-management"));
     let _ = std::fs::create_dir_all(&d);
     d
 }
@@ -51,7 +51,7 @@ async fn app_info(app: AppHandle) -> Result<Value, String> {
     let dir = data_dir(&app);
     let elev = blocking(elevated).await?;
     Ok(json!({
-        "name": "PELORUS Bridge", "version": app.package_info().version.to_string(),
+        "name": "Bridge Computer Management", "version": app.package_info().version.to_string(),
         "elevated": elev, "windows": cfg!(windows), "dataDir": dir.display().to_string(),
         "user": std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_default(),
     }))
@@ -119,7 +119,7 @@ fn save_report(app: AppHandle, name: String, content: String) -> Result<String, 
     let base = app
         .path()
         .document_dir()
-        .map(|d| d.join("PELORUS Bridge").join("Reports"))
+        .map(|d| d.join("Bridge Computer Management").join("Reports"))
         .unwrap_or_else(|_| data_dir(&app).join("reports"));
     std::fs::create_dir_all(&base).map_err(|e| e.to_string())?;
     let file = base.join(actions::sanitize(&name, 120));
@@ -194,7 +194,7 @@ fn launch(tool: String, host: Option<String>) -> Result<(), String> {
     c.spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
-/// Restart PELORUS Bridge through the standard UAC consent prompt.
+/// Restart Bridge Computer Management through the standard UAC consent prompt.
 #[tauri::command]
 async fn relaunch_elevated(app: AppHandle) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?.display().to_string();
@@ -237,5 +237,5 @@ fn main() {
             registry_backups, save_report, open_data_folder, launch, relaunch_elevated, remote_hosts
         ])
         .run(tauri::generate_context!())
-        .expect("error while running PELORUS Bridge");
+        .expect("error while running Bridge Computer Management");
 }
