@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PELORUS Bridge",
+  "mainBinaryName": "PELORUS-Bridge",
+  "version": "0.2.0",
+  "identifier": "org.pelorus.bridge",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{
+      "label": "main",
+      "title": "PELORUS Bridge · Computer Management Center",
+      "width": 1520,
+      "height": 960,
+      "minWidth": 760,
+      "minHeight": 560,
+      "center": true,
+      "resizable": true
+    }],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "publisher": "PELORUS",
+    "category": "Utility",
+    "shortDescription": "Computer Management Center for Windows 10/11",
+    "longDescription": "PELORUS Bridge unifies Device Manager, Services, Disk Management, Event Viewer, Task Scheduler, Users & Groups, Network, Security, Registry, Power and Storage tools in one modern console.",
+    "copyright": "© 2026 PELORUS",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico", "icons/icon.icns"],
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper" },
+      "nsis": { "displayLanguageSelector": false, "installMode": "both", "languages": ["English", "Turkish", "German"] },
+      "wix": { "language": ["en-US"] }
+    },
+    "macOS": { "minimumSystemVersion": "11.0" },
+    "linux": { "deb": { "depends": [] } }
+  }
+}
