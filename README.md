@@ -121,6 +121,12 @@ src-tauri/src/
 * Rollback exists for registry edits only. Service, device and task changes are audited but must be reverted by hand.
 * Remote management is read-only inventory.
 
+## Related tools
+
+Bridge is part of a family of desktop system tools that share one design:
+
+* **[Binnacle Resource Manager](https://github.com/smyrna-pergamum/binnacle-resource-manager)**: system and AI resource control center (Windows · Linux · macOS).
+
 ## License
 
 [MIT](LICENSE) © 2026 smyrna-pergamum
